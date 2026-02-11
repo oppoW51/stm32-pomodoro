@@ -3,21 +3,18 @@
 #include "fonts.h"
 
 static void OLED_WriteCommand(uint8_t cmd) {
-    // Выбираем экран (CS = 0)
     HAL_GPIO_WritePin(OLED_CS_GPIO_Port, OLED_CS_Pin, GPIO_PIN_RESET);
-    // Это команда (DC = 0)
+
     HAL_GPIO_WritePin(OLED_DC_GPIO_Port, OLED_DC_Pin, GPIO_PIN_RESET);
     
-    // Отправка
     HAL_SPI_Transmit(&hspi1, &cmd, 1, 10);
     
-    // Отпускаем экран (CS = 1)
     HAL_GPIO_WritePin(OLED_CS_GPIO_Port, OLED_CS_Pin, GPIO_PIN_SET);
 }
 
 static void OLED_WriteData(uint8_t data) {
     HAL_GPIO_WritePin(OLED_CS_GPIO_Port, OLED_CS_Pin, GPIO_PIN_RESET);
-    // Это данные (DC = 1)
+
     HAL_GPIO_WritePin(OLED_DC_GPIO_Port, OLED_DC_Pin, GPIO_PIN_SET);
     
     HAL_SPI_Transmit(&hspi1, &data, 1, 10);
@@ -27,22 +24,22 @@ static void OLED_WriteData(uint8_t data) {
 
 
 void OLED_Init(void) {
-    // 1. Аппаратный сброс (Reset)
+
     HAL_GPIO_WritePin(OLED_RES_GPIO_Port, OLED_RES_Pin, GPIO_PIN_RESET);
     HAL_Delay(100);
     HAL_GPIO_WritePin(OLED_RES_GPIO_Port, OLED_RES_Pin, GPIO_PIN_SET);
     HAL_Delay(100);
 
-    // 2. Настройка контроллера (Magic Sequence)
-    OLED_WriteCommand(0xAE); // Выключить дисплей
+
+    OLED_WriteCommand(0xAE);
     
-    OLED_WriteCommand(0x20); // Режим адресации
-    OLED_WriteCommand(0x00); // Горизонтальный режим (удобно заливать)
+    OLED_WriteCommand(0x20);
+    OLED_WriteCommand(0x00);
     
-    OLED_WriteCommand(0x8D); // Управление насосом заряда
-    OLED_WriteCommand(0x14); // Включить насос (ОБЯЗАТЕЛЬНО для 3.3V)
+    OLED_WriteCommand(0x8D);
+    OLED_WriteCommand(0x14);
     
-    OLED_WriteCommand(0xAF); // Включить дисплей
+    OLED_WriteCommand(0xAF);
     
     OLED_Clear();
 }
